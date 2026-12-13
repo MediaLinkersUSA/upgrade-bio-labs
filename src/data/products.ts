@@ -3604,8 +3604,8 @@ export const products: Product[] = [
     "goals": [
       "cognitive"
     ],
-    "doseMg": 3000,
-    "doseLabel": "50 MG Per Capsule",
+    "doseMg": 300,
+    "doseLabel": "5 MG Per Capsule",
     "countCt": 60,
     "purity": "≥99%",
     "basePrice": 125.0,
@@ -3617,7 +3617,7 @@ export const products: Product[] = [
     ],
     "inStock": true,
     "short": "Angiotensin IV analog studied for HGF/c-Met signaling in oral capsule form.",
-    "description": "Dihexa supplied as 50mg capsules, 60 count per bottle. Dihexa is an angiotensin IV analog studied for hepatocyte growth factor (HGF) and c-Met receptor signaling in synaptogenesis and dendritic spine formation research.",
+    "description": "Dihexa supplied as 5mg capsules, 60 count per bottle (300mg total). Dihexa is an angiotensin IV analog studied for hepatocyte growth factor (HGF) and c-Met receptor signaling in synaptogenesis and dendritic spine formation research.",
     "researchAreas": [
       {
         "title": "Synaptogenesis",
