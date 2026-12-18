@@ -21,7 +21,7 @@ const AgeGate = dynamic(() => import("@/components/chrome/AgeGate"));
  * These used to come from next/font/google, which downloads the fonts from
  * Google at BUILD time. When Google's response was bad or slow the whole
  * Vercel deploy failed ("An error occurred in next/font"), even with no code
- * change. The same typefaces now ship in src/app/fonts/ (latin subset, woff2),
+ * change. The same typefaces now ship in src/app/font/ (latin subset, woff2),
  * so a build never depends on Google being reachable, and visitors' browsers
  * never contact Google for fonts either.
  *
@@ -32,10 +32,10 @@ const AgeGate = dynamic(() => import("@/components/chrome/AgeGate"));
  * --------------------------------------------------------------------- */
 const instrument = localFont({
   src: [
-    { path: "./fonts/instrument-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/instrument-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/instrument-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/instrument-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./font/instrument-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./font/instrument-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./font/instrument-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./font/instrument-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-instrument",
   display: "swap",
@@ -43,8 +43,8 @@ const instrument = localFont({
 
 const DISPLAY = localFont({
   src: [
-    { path: "./fonts/playfair-display-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/playfair-display-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./font/playfair-display-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./font/playfair-display-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-display-face",
   display: "swap",
