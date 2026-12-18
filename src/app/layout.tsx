@@ -1,11 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Instrument_Sans,
-  Bricolage_Grotesque,
-  Playfair_Display,
-  DM_Serif_Display,
-  Sora,
-} from "next/font/google";
+import localFont from "next/font/local";
 import dynamic from "next/dynamic";
 import "./globals.css";
 import { CartProvider } from "@/components/cart/CartProvider";
@@ -21,65 +15,40 @@ import { SITE } from "@/lib/config";
 const CartDrawer = dynamic(() => import("@/components/cart/CartDrawer"));
 const AgeGate = dynamic(() => import("@/components/chrome/AgeGate"));
 
-// UI face: preloaded, since almost every element above the fold uses it.
-const instrument = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+/* ------------------------------------------------------------------------
+ * FONTS - self-hosted.
+ *
+ * These used to come from next/font/google, which downloads the fonts from
+ * Google at BUILD time. When Google's response was bad or slow the whole
+ * Vercel deploy failed ("An error occurred in next/font"), even with no code
+ * change. The same typefaces now ship in src/app/fonts/ (latin subset, woff2),
+ * so a build never depends on Google being reachable, and visitors' browsers
+ * never contact Google for fonts either.
+ *
+ *   Instrument Sans   - UI face, 400/500/600/700  -> --font-instrument
+ *   Playfair Display  - headlines, 600/700        -> --font-display-face
+ *
+ * globals.css is unchanged: it reads the same two CSS variables as before.
+ * --------------------------------------------------------------------- */
+const instrument = localFont({
+  src: [
+    { path: "./fonts/instrument-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/instrument-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/instrument-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/instrument-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-instrument",
   display: "swap",
 });
 
-/* ------------------------------------------------------------------------
- * HEADLINE FONT SWITCH
- *
- * Change DISPLAY_FONT below to preview a different face on every h1/h2/h3.
- * Nothing else needs touching: --font-display in globals.css reads from it.
- *
- *   "bricolage" - current. Geometric grotesque, close to the reference build.
- *   "playfair"  - CURRENT. High-contrast display serif, the closest freely
- *                 licensable stand-in for Canela.
- *
- * If the client licenses the real Canela, drop the woff2 files into
- * src/app/fonts/ and replace the Playfair import with next/font/local:
- *
- *   const canela = localFont({
- *     src: [{ path: "./fonts/Canela-Medium.woff2", weight: "500" },
- *           { path: "./fonts/Canela-Bold.woff2",   weight: "700" }],
- *     variable: "--font-display-face", display: "swap",
- *   });
- *
- * Nothing else changes: --font-display already reads --font-display-face.
- *   "dmSerif"   - softer display serif, warmer and less editorial.
- *   "sora"      - modern geometric sans, more technical than Bricolage.
- * --------------------------------------------------------------------- */
-const DISPLAY_FONT: "bricolage" | "playfair" | "dmSerif" | "sora" = "playfair";
-
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["600", "700"],
+const DISPLAY = localFont({
+  src: [
+    { path: "./fonts/playfair-display-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/playfair-display-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-display-face",
   display: "swap",
 });
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-display-face",
-  display: "swap",
-});
-const dmSerif = DM_Serif_Display({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-display-face",
-  display: "swap",
-});
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-display-face",
-  display: "swap",
-});
-
-const DISPLAY = { bricolage, playfair, dmSerif, sora }[DISPLAY_FONT];
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
