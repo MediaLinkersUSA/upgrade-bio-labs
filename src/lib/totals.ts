@@ -34,17 +34,25 @@ export const REWARDS = [
 export type RewardId = (typeof REWARDS)[number]["id"];
 
 /**
- * Nasal spray offer: buy any nasal spray, get the same or another one free.
- * Units are paired up and the cheaper unit in each pair is the free one, so
- * the customer always pays for the higher-priced spray.
+ * Buy one, get one free: every capsule product and the GHK-Cu Cream form one
+ * pool, so a customer can pair the same item or any two different ones. Units
+ * are paired up and the cheaper unit in each pair is the free one, so the
+ * customer always pays for the higher-priced item.
+ *
+ * (This replaced the nasal spray offer. Sprays are no longer part of it.)
  */
-export const SPRAY_OFFER = {
-  title: "Buy Any Nasal Spray, Get a Second One Free",
-  detail: "Pick the same spray or a different one. You pay for the higher-priced spray and the lower-priced one is free.",
-  href: "/shop?format=spray",
+export const BOGO_OFFER = {
+  title: "Buy One, Get One Free on Capsules & GHK-Cu Cream",
+  detail:
+    "Mix and match any capsules and the GHK-Cu Cream. You pay for the higher-priced item and the lower-priced one is free.",
+  href: "/shop?format=capsule",
 } as const;
 
-export const isSprayOfferItem = (p: Product) => p.format === "spray";
+/** The GHK-Cu Cream is a vial-format topical, so it is matched by slug. */
+export const BOGO_EXTRA_SLUGS = ["ghk-cu-cream"] as const;
+
+export const isBogoItem = (p: Product) =>
+  p.format === "capsule" || (BOGO_EXTRA_SLUGS as readonly string[]).includes(p.slug);
 
 /** The SKU given away at the $250 tier. */
 export const FREE_BAC_SLUG = "bac-water-hospira-brand";
@@ -76,27 +84,27 @@ export type TotalsInput = {
  * calculated from, rather than a second, slightly different subtotal.
  */
 export function discountableSubtotal(items: CartLine[]): number {
-  // While the nasal spray offer is in use (a free spray in the cart), the
-  // sprays are left out of the base: no coupon or bundle discount is taken off
-  // them. Every other product is discounted exactly as before.
-  const sprayOfferOn = sprayUnitCount(items) >= 2;
+  // While the buy-one-get-one offer is in use (a free item in the cart), the
+  // offer items are left out of the base: no coupon or bundle discount is taken
+  // off them. Every other product is discounted exactly as before.
+  const bogoOn = bogoUnitCount(items) >= 2;
   return items
     .filter((i) => i.product.format !== "supply")
-    .filter((i) => !(sprayOfferOn && isSprayOfferItem(i.product)))
+    .filter((i) => !(bogoOn && isBogoItem(i.product)))
     .reduce((s, i) => s + unitPriceAt(i.product, i.qty, i.size) * i.qty, 0);
 }
 
-/** Nasal spray units in the cart, counting quantities. */
-export const sprayUnitCount = (items: CartLine[]) =>
-  items.filter((i) => isSprayOfferItem(i.product)).reduce((s, i) => s + i.qty, 0);
+/** Offer (capsule / GHK-Cu Cream) units in the cart, counting quantities. */
+export const bogoUnitCount = (items: CartLine[]) =>
+  items.filter((i) => isBogoItem(i.product)).reduce((s, i) => s + i.qty, 0);
 
 export type Totals = {
-  /** Nasal spray units in the cart, counting quantities. */
-  sprayUnits: number;
+  /** Offer (capsule / GHK-Cu Cream) units in the cart, counting quantities. */
+  bogoUnits: number;
   /** How many of them are free (one per pair). */
-  freeSprayUnits: number;
-  /** Value of the free sprays: the cheaper unit of each pair, at the price shown. */
-  freeSprayCredit: number;
+  freeBogoUnits: number;
+  /** Value of the free items: the cheaper unit of each pair, at the price shown. */
+  bogoCredit: number;
   /** What the goods would cost with no discount of any kind. */
   listSubtotal: number;
   /** What the goods cost at the quantity prices actually shown. */
@@ -144,42 +152,42 @@ export function computeTotals({
   );
   const tierSavings = +(listSubtotal - subtotal).toFixed(2);
 
-  // Nasal spray offer: expand to single units, most expensive first, and make
+  // Buy-one-get-one offer: expand to single units, most expensive first, and make
   // the cheaper half free (floor(n/2) units). The price used is the one the
   // customer is actually charged for that line, so a quantity break is honoured.
-  const sprayPrices = items
-    .filter((i) => isSprayOfferItem(i.product))
+  const bogoPrices = items
+    .filter((i) => isBogoItem(i.product))
     .flatMap((i) => Array<number>(i.qty).fill(unitPriceAt(i.product, i.qty, i.size)))
     .sort((a, b) => b - a);
-  const sprayUnits = sprayPrices.length;
-  const freeSprayUnits = Math.floor(sprayUnits / 2);
-  const freeSprayCredit = +sprayPrices
-    .slice(sprayUnits - freeSprayUnits)
+  const bogoUnits = bogoPrices.length;
+  const freeBogoUnits = Math.floor(bogoUnits / 2);
+  const bogoCredit = +bogoPrices
+    .slice(bogoUnits - freeBogoUnits)
     .reduce((s, n) => s + n, 0)
     .toFixed(2);
 
   // Distinct COMPOUNDS, so three BAC waters never trigger a bundle discount.
-  // While the nasal spray offer is in use the sprays do not count: they take
+  // While the buy-one-get-one offer is in use its items do not count: they take
   // no bundle or coupon discount, and they should not lift the bundle tier of
   // the other products either.
   const distinctCompounds = new Set(
     items
       .filter((i) => !isSupply(i.product))
-      .filter((i) => !(freeSprayUnits > 0 && isSprayOfferItem(i.product)))
+      .filter((i) => !(freeBogoUnits > 0 && isBogoItem(i.product)))
       .map((i) => i.product.slug)
   ).size;
 
   const bundleRate = stackDiscount(distinctCompounds);
   const resolved = resolveDiscount(promoRate ?? 0, bundleRate);
 
-  // Supplies, and the nasal sprays while their offer is in use, are excluded
+  // Supplies, and the offer items while the offer is in use, are excluded
   // from the discountable base (see discountableSubtotal).
   const discountable = discountableSubtotal(items);
   const rateDiscount = +(discountable * resolved.rate).toFixed(2);
 
   // Reward thresholds are measured on what the customer actually pays for
   // goods, so a discount cannot bootstrap itself into a bigger reward.
-  const afterProductDiscounts = subtotal - rateDiscount - freeSprayCredit;
+  const afterProductDiscounts = subtotal - rateDiscount - bogoCredit;
   const unlocked = Object.fromEntries(
     REWARDS.map((r) => [r.id, afterProductDiscounts >= r.threshold])
   ) as Record<RewardId, boolean>;
@@ -191,7 +199,7 @@ export function computeTotals({
       ? +listUnitPrice(bacLine.product, bacLine.size).toFixed(2)
       : 0;
 
-  const rawProductDiscount = tierSavings + rateDiscount + methodCredit + freeSprayCredit;
+  const rawProductDiscount = tierSavings + rateDiscount + methodCredit + bogoCredit;
   const totalDiscount = +(rawProductDiscount + freeItemCredit).toFixed(2);
 
   // --- shipping --------------------------------------------------------
@@ -205,9 +213,9 @@ export function computeTotals({
 
   const next = REWARDS.find((r) => !unlocked[r.id]);
   return {
-    sprayUnits,
-    freeSprayUnits,
-    freeSprayCredit,
+    bogoUnits,
+    freeBogoUnits,
+    bogoCredit,
     listSubtotal: +listSubtotal.toFixed(2),
     subtotal: +subtotal.toFixed(2),
     tierSavings,
