@@ -468,20 +468,20 @@ export default function CheckoutForm({
                 <dt className="text-muted">Subtotal</dt>
                 <dd>{money(cart.subtotal)}</dd>
               </div>
-              {cart.totals.freeSprayCredit > 0 && (
+              {cart.totals.bogoCredit > 0 && (
                 <div className="flex justify-between text-teal-dark">
-                  <dt>Free Nasal Spray</dt>
-                  <dd>−{money(cart.totals.freeSprayCredit)}</dd>
+                  <dt>Buy One, Get One Free</dt>
+                  <dd>−{money(cart.totals.bogoCredit)}</dd>
                 </div>
               )}
-              {cart.discount - cart.totals.freeSprayCredit > 0.005 && (
+              {cart.discount - cart.totals.bogoCredit > 0.005 && (
                 <div className="flex justify-between text-teal-dark">
                   <dt>
                     {cart.discountSource === "promo"
                       ? `${cart.promo?.code} (−${Math.round(cart.discountRate * 100)}%)`
                       : `Bundle Discount (−${Math.round(cart.discountRate * 100)}%)`}
                   </dt>
-                  <dd>−{money(cart.discount - cart.totals.freeSprayCredit)}</dd>
+                  <dd>−{money(cart.discount - cart.totals.bogoCredit)}</dd>
                 </div>
               )}
               <div className="flex justify-between">
