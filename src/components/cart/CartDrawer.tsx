@@ -8,7 +8,7 @@ import { useCart } from "./CartProvider";
 import { trackEcommerce } from "@/lib/analytics";
 import { getProduct, compounds } from "@/data/products";
 import { money } from "@/lib/pricing";
-import { REWARDS, SPRAY_OFFER } from "@/lib/totals";
+import { REWARDS, BOGO_OFFER } from "@/lib/totals";
 import FormatChip from "@/components/ui/FormatChip";
 
 const BUMP_SLUG = "bac-water-hospira-brand";
@@ -73,7 +73,7 @@ export default function CartDrawer() {
   const TOP_REWARD = REWARDS[REWARDS.length - 1].threshold;
   const spent = Math.max(
     0,
-    cart.totals.subtotal - cart.totals.rateDiscount - cart.totals.freeSprayCredit
+    cart.totals.subtotal - cart.totals.rateDiscount - cart.totals.bogoCredit
   );
   const ladderPct = Math.min(100, Math.round((spent / TOP_REWARD) * 100));
   const bump = getProduct(BUMP_SLUG);
@@ -270,15 +270,16 @@ export default function CartDrawer() {
                     )}
                   </div>
 
-                  {/* Nasal spray offer. An odd number of sprays means one is
-                      still waiting for its free partner; an even number means
-                      the offer is fully used. Nothing shows with no sprays. */}
-                  {cart.totals.sprayUnits % 2 === 1 && (
+                  {/* Buy-one-get-one offer (capsules + GHK-Cu Cream). An odd
+                      number of offer items means one is still waiting for its
+                      free partner; an even number means the offer is fully
+                      used. Nothing shows with none in the cart. */}
+                  {cart.totals.bogoUnits % 2 === 1 && (
                     <div className="border-b border-line-soft bg-wash px-5 py-3">
                       <p className="text-[13.5px] font-semibold text-teal-dark">
-                        You can add another nasal spray for free.{" "}
+                        You can add another capsule or GHK-Cu Cream for free.{" "}
                         <Link
-                          href={SPRAY_OFFER.href}
+                          href={BOGO_OFFER.href}
                           onClick={() => setOpen(false)}
                           className="underline underline-offset-2"
                         >
@@ -286,22 +287,22 @@ export default function CartDrawer() {
                         </Link>
                       </p>
                       <p className="mt-0.5 text-[12.5px] text-muted">
-                        Same spray or a different one. The lower-priced spray is the free one.
+                        Same item or a different one. The lower-priced item is the free one.
                       </p>
                     </div>
                   )}
-                  {cart.totals.freeSprayUnits > 0 && cart.promo && (
+                  {cart.totals.freeBogoUnits > 0 && cart.promo && (
                     <div className="border-b border-line-soft px-5 py-2.5">
                       <p className="text-[12.5px] text-muted">
-                        Discount codes and the bundle discount don&apos;t apply to nasal sprays
-                        while the free nasal spray offer is in your cart.
+                        Discount codes and the bundle discount don&apos;t apply to capsules or
+                        GHK-Cu Cream while the buy-one-get-one offer is in your cart.
                       </p>
                     </div>
                   )}
-                  {cart.totals.freeSprayUnits > 0 && cart.totals.sprayUnits % 2 === 0 && (
+                  {cart.totals.freeBogoUnits > 0 && cart.totals.bogoUnits % 2 === 0 && (
                     <div className="border-b border-line-soft bg-wash px-5 py-3">
                       <p className="text-[13.5px] font-semibold text-teal-dark">
-                        Free nasal spray applied ✓
+                        Free item applied ✓
                       </p>
                     </div>
                   )}
@@ -460,20 +461,20 @@ export default function CartDrawer() {
                       <dt className="text-muted">Subtotal</dt>
                       <dd>{money(cart.subtotal)}</dd>
                     </div>
-                    {cart.totals.freeSprayCredit > 0 && (
+                    {cart.totals.bogoCredit > 0 && (
                       <div className="flex justify-between text-teal-dark">
-                        <dt>Free Nasal Spray</dt>
-                        <dd>−{money(cart.totals.freeSprayCredit)}</dd>
+                        <dt>Buy One, Get One Free</dt>
+                        <dd>−{money(cart.totals.bogoCredit)}</dd>
                       </div>
                     )}
-                    {cart.discount - cart.totals.freeSprayCredit > 0.005 && (
+                    {cart.discount - cart.totals.bogoCredit > 0.005 && (
                       <div className="flex justify-between text-teal-dark">
                         <dt>
                           {cart.discountSource === "promo"
                             ? `${cart.promo?.code} (−${Math.round(cart.discountRate * 100)}%)`
                             : `Bundle Discount (−${Math.round(cart.discountRate * 100)}%)`}
                         </dt>
-                        <dd>−{money(cart.discount - cart.totals.freeSprayCredit)}</dd>
+                        <dd>−{money(cart.discount - cart.totals.bogoCredit)}</dd>
                       </div>
                     )}
                     <div className="flex justify-between">
