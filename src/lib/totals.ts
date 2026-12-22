@@ -51,8 +51,16 @@ export const BOGO_OFFER = {
 /** The GHK-Cu Cream is a vial-format topical, so it is matched by slug. */
 export const BOGO_EXTRA_SLUGS = ["ghk-cu-cream"] as const;
 
+/**
+ * Master switch for the offer. The sale is over, so it is OFF: no product counts
+ * as an offer item, so there is no free item, no banner on product pages and no
+ * offer messages in the cart or checkout. Set to true to run it again.
+ */
+export const BOGO_ACTIVE = false;
+
 export const isBogoItem = (p: Product) =>
-  p.format === "capsule" || (BOGO_EXTRA_SLUGS as readonly string[]).includes(p.slug);
+  BOGO_ACTIVE &&
+  (p.format === "capsule" || (BOGO_EXTRA_SLUGS as readonly string[]).includes(p.slug));
 
 /** The SKU given away at the $250 tier. */
 export const FREE_BAC_SLUG = "bac-water-hospira-brand";
